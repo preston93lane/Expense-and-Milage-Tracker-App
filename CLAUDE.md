@@ -65,7 +65,6 @@ Mileage, phone access and a real installer are not built yet (see docs/features/
 - Don't add dependencies without saying why; pin new ones exactly.
 
 ## Working in sessions
-Each session owns one area (see docs/features/README.md). Shared files — migrations.ts,
-app.ts, App.tsx, api.ts, core/src/index.ts, e2e/run-e2e.mjs, README.md — get small
-append-only edits, and only one session adds a migration at a time.
-Update the area's doc in docs/features/ at the end of each session.
+Only one session works on this repo at a time. Each session focuses on one area
+(see docs/features/README.md for the work order and which files belong to each area).
+Read that area's doc first, and update it at the end of the session.

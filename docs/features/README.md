@@ -19,20 +19,20 @@ Update the doc for your area at the end of every session.
 2. Install & updates: installable app that can update itself.
 3. Mileage & phone: phone mileage logging that syncs to the laptop.
 
-## Session ownership
-One session per area. A session edits only the files it owns, plus small append-only edits
-to the shared files. If two sessions ever run at the same time, only one may add a database
-migration; the other waits.
+## Sessions and areas
+Only one session works on the repo at a time. Each session picks one area, reads its doc,
+keeps its changes to that area's files where possible, and updates the doc at the end.
+The table shows which files belong to which area.
 
-| Session | Owns |
+| Area | Files |
 |---|---|
 | Import & rules | core/src/import/, core/src/categorize/, core/src/merchant.ts, core/src/categories.ts, server/src/services/importService.ts, categorizeService.ts, transactionService.ts, server/src/routes/imports.ts, rules.ts, transactions.ts, categories.ts, accounts.ts, web pages Import, Review, Rules, Transactions, Categories, Accounts, components TransactionDrawer, CategorySelect, SplitEditor |
 | Install & updates | scripts/, *.bat, server/src/main.ts, server/src/config.ts, server/src/services/backupService.ts, server/src/routes/system.ts, web SettingsPage, .github/workflows/, packaging files |
-| Mileage & phone | new core/src/mileage*, server/src/routes/mileage.ts, new mileage/phone web pages, Wi-Fi access settings in server/src/app.ts (coordinate with Install & updates) |
+| Mileage & phone | new core/src/mileage*, server/src/routes/mileage.ts, new mileage/phone web pages, Wi-Fi access settings in server/src/app.ts |
 | Trips | core/src/trips.ts, tripProfit.ts, server/src/routes/trips.ts, web Trips pages |
 | Money in & time | core/src/income.ts, timeTracking.ts, server/src/routes/income.ts, time.ts, web Income, Clients, Invoices, Contractors, Time, Profitability pages, PartySelects |
 | Taxes & equipment | core/src/tax/, retirement.ts, assets.ts, server/src/services/taxService.ts, assetService.ts, routes taxes.ts, assets.ts, web Taxes, Retirement, Equipment pages |
 | Planning & receipts | core/src/recurring.ts, replacements.ts, cashflow.ts, receipts.ts, server/src/routes/planning.ts, receipts.ts, services receiptService.ts, emailSync.ts, web Subscriptions, Cash flow, Budgets, Receipts pages |
 
-Shared files (append-only, small edits): server/src/db/migrations.ts, server/src/app.ts,
+Files every area touches (keep edits small): server/src/db/migrations.ts, server/src/app.ts,
 web/src/App.tsx, web/src/api.ts, web/src/hooks.tsx, core/src/index.ts, e2e/run-e2e.mjs, README.md.
