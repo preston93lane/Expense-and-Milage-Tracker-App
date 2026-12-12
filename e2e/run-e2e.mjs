@@ -128,7 +128,8 @@ try {
   await shot('06b-bring-rules-over');
   await page.getByRole('button', { name: 'Create 2 rules' }).click();
   await page.getByText(/Created 2 rules/).waitFor();
-  check(await page.getByText('Canva → Software & subscriptions').isVisible(), 'pasted QuickBooks rule list became 2 rules');
+  await page.getByText('Canva → Software & subscriptions').waitFor();
+  check(await page.getByText('Dropbox → Software & subscriptions').isVisible(), 'pasted QuickBooks rule list became 2 rules');
 
   // Business trips: import a scenario with a home state (IL) and a Columbus, OH trip.
   await page.getByRole('link', { name: 'Import bank files' }).click();
