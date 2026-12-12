@@ -28,3 +28,4 @@ export * from './retirement';
 export * from './receipts';
 export * from './assets';
 export * from './timeTracking';
+export * from './version';

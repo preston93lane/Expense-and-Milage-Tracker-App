@@ -17,7 +17,8 @@ A private, local-only replacement for QuickBooks Self-Employed. It covers busine
 | 4 | Mileage: import Google Maps Timeline (iPhone), review and edit drives, Google route lookup, manual entry | planned (after QuickBooks rules and the installer) |
 | 5 | Reports and taxes (see below) | ✅ (mileage lines fill in once Phase 4 is done) |
 | 6 | iPhone/iPad: home Wi-Fi access + offline Quick Log | planned |
-| 7 | One-file Windows install, scheduled encrypted backups, year lock | planned |
+| 7 | Windows installer with one-click updates | ✅ |
+| 8 | Scheduled encrypted backups, year lock | planned |
 
 ### What's in the app
 
@@ -34,18 +35,30 @@ A private, local-only replacement for QuickBooks Self-Employed. It covers busine
 | | Taxes | Schedule C summary, quarterly estimated taxes with safe harbor, home office, year-end tax packet (Excel) |
 | | Retirement | SEP-IRA / Solo 401(k) limits from your profit, planned vs actual contributions, projection to retirement |
 
-## Install on Windows (one time)
+## Install on Windows
 
-1. Install **Node.js LTS** from <https://nodejs.org> (accept the defaults).
-2. Get this folder onto your PC: **Code → Download ZIP** on GitHub, then unzip it somewhere like `C:\ExpenseTracker`. Or use `git clone` if you have Git.
-3. Double-click **`Start Expense Tracker.bat`**. The first run installs components (about a minute). After that your browser opens the app at `http://127.0.0.1:4280`.
-4. Optional: double-click **`Create Desktop Shortcut.bat`**.
+1. Open the repository's **Releases** page on GitHub (right side of the main page) and download
+   **`Expense-Tracker-Setup-<version>.exe`** from the newest release.
+2. Run it. Windows may say *"Windows protected your PC"* because the installer isn't signed with a
+   paid certificate: click **More info → Run anyway**. No admin password is needed and Node.js is
+   not required.
+3. Start **Expense Tracker** from the Start menu (or the desktop shortcut). It opens in its own window.
 
-Closing the black console window stops the app.
+If you used the older ZIP/`Start Expense Tracker.bat` version, just install this one: it uses the
+same data folder, so everything you entered is already there. You can delete the old folder afterwards.
 
-### Updating
+Closing the window leaves the app running quietly in the background so it reopens instantly;
+**Settings → Updates → Close the app completely** stops it. Uninstall from Windows Settings → Apps;
+your data folder is left alone.
 
-Double-click **`Update Expense Tracker.bat`** (Git installs), or download the new ZIP and unzip it over the old folder. Your data is stored elsewhere and is never touched by updates. A backup is made automatically before any data-format upgrade.
+### Updates
+
+Once a day the app asks GitHub whether a newer release exists (Settings → Updates can switch this
+off; nothing about you or your data is sent). When there is one, a banner offers **Update now**:
+the app checks the download's checksum, backs up your data, installs the new version and reopens.
+
+Running from source instead (developers): install Node.js 22+, then `Start Expense Tracker.bat`;
+update with `Update Expense Tracker.bat` (Git) — that copy can't update itself.
 
 ## Where your data lives
 

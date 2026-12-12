@@ -1,5 +1,10 @@
 import { dailyBackup } from './services/backupService';
+import { dailyUpdateCheck } from './services/updateService';
+import { setQuitHandler } from './services/lifecycle';
 import { spawn } from 'node:child_process';
+import { createWriteStream, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { format } from 'node:util';
 import { request } from 'node:http';
 import { platform } from 'node:os';
 import { buildApp } from './app';
@@ -10,9 +15,13 @@ import { openDatabase } from './db/database';
 function openBrowser(url: string) {
   if (process.env.ET_NO_BROWSER === '1') return;
   const p = platform();
+  const appWindow = p === 'win32' && process.env.ET_APP_WINDOW === '1';
   const [cmd, args] =
     // On Windows the empty string becomes the (blank) window title that `start` expects.
-    p === 'win32' ? ['cmd', ['/c', 'start', '', url]] : p === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
+    // The installed app opens in its own Edge window (no tabs or address bar).
+    appWindow
+      ? ['cmd', ['/c', 'start', '', 'msedge', `--app=${url}`]]
+      : p === 'win32' ? ['cmd', ['/c', 'start', '', url]] : p === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
   try {
     spawn(cmd, args as string[], { detached: true, stdio: 'ignore' }).unref();
   } catch {
@@ -32,6 +41,17 @@ function alreadyRunning(url: string): Promise<boolean> {
   });
 }
 
+/** The installed app has no console window, so its messages go to a log file. */
+function logToFile(dataDir: string) {
+  const dir = join(dataDir, 'logs');
+  mkdirSync(dir, { recursive: true });
+  const out = createWriteStream(join(dir, 'app.log'), { flags: 'w' });
+  const write = (level: string) => (...a: unknown[]) => out.write(`${new Date().toISOString()} ${level} ${format(...a)}\n`);
+  console.log = write('info');
+  console.error = write('error');
+  console.warn = write('warn');
+}
+
 async function main() {
   const port = DEFAULT_PORT;
   const url = `http://${DEFAULT_HOST}:${port}`;
@@ -42,6 +62,7 @@ async function main() {
   }
 
   const paths = appPaths();
+  if (process.env.ET_PACKAGED === '1') logToFile(paths.dataDir);
   const db = await openDatabase(paths.dbPath, paths.backupsDir);
   const ctx: AppContext = { db, paths, port };
   const app = await buildApp(ctx);
@@ -58,6 +79,13 @@ async function main() {
   console.log('');
   openBrowser(url);
 
+  // Once a day: is there a newer version on GitHub? (Settings → Updates to switch off.)
+  if (process.env.ET_NO_UPDATE_CHECK !== '1') {
+    const check = () => dailyUpdateCheck(ctx).catch((e) => console.error('Update check failed:', (e as Error).message));
+    setTimeout(check, 20_000).unref();
+    setInterval(check, 6 * 60 * 60 * 1000).unref();
+  }
+
   const shutdown = async () => {
     try {
       await app.close();
@@ -66,6 +94,7 @@ async function main() {
       process.exit(0);
     }
   };
+  setQuitHandler(() => void shutdown());
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
 }

@@ -1,3 +1,4 @@
+import { UpdatesCard } from '../components/Updates';
 import { Alert, Button, Code, Group, Modal, NumberInput, Paper, SegmentedControl, SimpleGrid, Stack, Table, Text, Textarea, TextInput, Title } from '@mantine/core';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { IconArrowBackUp, IconDatabase, IconLock, IconTrash } from '@tabler/icons-react';
@@ -71,8 +72,9 @@ export function SettingsPage() {
               <Title order={5}>Privacy</Title>
             </Group>
             <Text size="sm">
-              The app runs only on this computer and only accepts connections from this computer. It makes no internet requests: no bank
-              linking, no analytics, no cloud. Your data is a single file:
+              The app runs only on this computer and only accepts connections from this computer. Your data never leaves it: no bank
+              linking, no analytics, no cloud. The only automatic internet request is the daily “is there a new version?” check below,
+              which sends nothing about you. Your data is a single file:
             </Text>
             <Code block mt="xs">
               {meta.data?.dbPath ?? '…'}
@@ -238,6 +240,8 @@ export function SettingsPage() {
               />
             </Group>
           </Paper>
+
+          <UpdatesCard />
 
           <MileageRates rates={rates.data ?? []} onChange={() => void rates.refetch()} />
 

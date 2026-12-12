@@ -53,7 +53,15 @@ export const DEFAULT_PORT = Number(process.env.ET_PORT || 4280);
 export const DEFAULT_HOST = '127.0.0.1';
 
 const here = dirname(fileURLToPath(import.meta.url));
+/**
+ * The installed app is one bundled server.mjs with the interface in ./web next
+ * to it; a source checkout serves web/dist.
+ */
+export const PACKAGED = existsSync(join(here, 'web', 'index.html'));
 export const REPO_ROOT = resolve(here, '..', '..');
-export const WEB_DIST = join(REPO_ROOT, 'web', 'dist');
+export const WEB_DIST = PACKAGED ? join(here, 'web') : join(REPO_ROOT, 'web', 'dist');
+/** Folder the installed app lives in (holds node.exe, server.mjs, web\). */
+export const APP_DIR = here;
 
-export const APP_VERSION = '0.1.0';
+/** Must match "version" in the root package.json (a test checks this). Releases are tagged v<version>. */
+export const APP_VERSION = '0.2.0';

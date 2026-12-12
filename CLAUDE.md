@@ -4,7 +4,8 @@ Private, local-only replacement for QuickBooks Self-Employed: bank import, auto-
 business trips, income/clients/invoices, contractors & 1099s, budgets/cash flow, taxes
 (Schedule C, quarterly estimates), retirement, receipts, equipment depreciation, time
 tracking and profitability. Runs on the owner's Windows laptop; data never leaves it.
-Mileage, phone access and a real installer are not built yet (see docs/features/).
+Installs on Windows with Setup.exe and updates itself from GitHub Releases. Mileage and phone
+access are being built (see docs/features/).
 
 ## Run and test
 - Node 22+. `npm install` once.
@@ -15,7 +16,10 @@ Mileage, phone access and a real installer are not built yet (see docs/features/
   (fails on any non-local request) and a close-and-reopen data check. Run before every commit
   that touches UI or server.
 - CI (.github/workflows/ci.yml): Windows + Ubuntu, typecheck, tests, build; e2e on Ubuntu.
-- Windows: `Start Expense Tracker.bat` runs scripts/prepare.mjs (install/build if changed) then serves.
+- Windows (source): `Start Expense Tracker.bat` runs scripts/prepare.mjs (install/build if changed) then serves.
+- `npm run package` → dist/app (bundled server); `E2E_APP_DIR=dist/app npm run test:e2e` tests it.
+- Release: bump version in package.json + server/src/config.ts, add CHANGELOG.md section, push;
+  .github/workflows/release.yml builds the Inno Setup installer and publishes the GitHub Release.
 
 ## Layout
 - core/      Pure TypeScript logic, no I/O. Parsers, categorization, trips, tax tables and math,
@@ -55,8 +59,10 @@ Mileage, phone access and a real installer are not built yet (see docs/features/
 
 ## Do not change without asking the owner
 - Privacy: no external requests, CDNs, analytics or telemetry. Strict CSP in server/src/app.ts,
-  Host/Origin checks, JSON-only writes. The only network features are opt-in (email receipts
-  over IMAP to the owner's own mailbox; planned Google route lookup with the owner's own key).
+  Host/Origin checks, JSON-only writes. Allowed network features: the daily update check
+  (server-side, anonymous GET of this repo's latest GitHub release; can be switched off), and
+  opt-in ones (email receipts over IMAP to the owner's own mailbox; Google route lookup with the
+  owner's own key). The page itself never talks to anything but the local server.
 - Never commit real financial or location data; tests use fixtures/ only. Keep .gitignore rules.
 - Data folder location, the backup behavior, and shipped migrations.
 - Mileage decisions already made: one editable miles number per drive, no original kept, no

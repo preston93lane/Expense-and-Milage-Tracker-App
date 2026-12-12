@@ -35,3 +35,8 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright@1.59.1
           npx playwright install --with-deps chromium
           npm run test:e2e
+      - name: Same browser test against the packaged (installer) build
+        if: runner.os == 'Linux'
+        run: |
+          npm run package
+          E2E_APP_DIR=dist/app npm run test:e2e

@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
-import { buildApp } from '../app';
+import { buildApp, type BuildOptions } from '../app';
 import { appPaths } from '../config';
 import type { AppContext } from '../context';
 import { openDatabase } from '../db/database';
@@ -15,12 +15,12 @@ export interface TestApp {
   close: () => Promise<void>;
 }
 
-export async function makeTestApp(): Promise<TestApp> {
+export async function makeTestApp(opts: BuildOptions = {}): Promise<TestApp> {
   const dir = mkdtempSync(join(tmpdir(), 'et-test-'));
   const paths = appPaths(dir);
   const db = await openDatabase(paths.dbPath, paths.backupsDir);
   const ctx: AppContext = { db, paths, port: 4280 };
-  const app = await buildApp(ctx, { webDist: join(dir, 'no-web') });
+  const app = await buildApp(ctx, { webDist: join(dir, 'no-web'), ...opts });
   const call = async (method: string, url: string, body?: unknown) => {
     // The web client always sends JSON for writes (the server requires it).
     if (body === undefined && method !== 'GET') body = {};

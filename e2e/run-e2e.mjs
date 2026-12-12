@@ -21,9 +21,12 @@ if (shots) mkdirSync(shots, { recursive: true });
 
 // Starts the app on the test data folder, like double-clicking the launcher.
 function startServer() {
-  const proc = spawn(process.execPath, ['--import', 'tsx', join(root, 'server/src/main.ts')], {
+  // E2E_APP_DIR=dist/app tests the packaged (installer) build instead of the source.
+  const appDir = process.env.E2E_APP_DIR;
+  const args = appDir ? [join(root, appDir, 'server.mjs')] : ['--import', 'tsx', join(root, 'server/src/main.ts')];
+  const proc = spawn(process.execPath, args, {
     cwd: root,
-    env: { ...process.env, ET_DATA_DIR: dataDir, ET_PORT: String(port), ET_NO_BROWSER: '1' },
+    env: { ...process.env, ET_DATA_DIR: dataDir, ET_PORT: String(port), ET_NO_BROWSER: '1', ET_NO_UPDATE_CHECK: '1' },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
   const up = new Promise((resolve, reject) => {

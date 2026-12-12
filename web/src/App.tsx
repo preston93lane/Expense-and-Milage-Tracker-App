@@ -28,6 +28,7 @@ import {
   type Icon,
 } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
+import { UpdateBanner } from './components/Updates';
 import { NavLink as RouterLink, Route, Routes, useLocation } from 'react-router-dom';
 import { api, type Dashboard } from './api';
 import { AccountsPage } from './pages/AccountsPage';
@@ -144,7 +145,7 @@ export function App() {
             <img src="/favicon.svg" width={24} height={24} alt="" />
             <Text fw={700}>Expense &amp; Mileage Tracker</Text>
           </Group>
-          <Tooltip label="Runs only on this computer. Nothing is sent to the internet." withArrow>
+          <Tooltip label="Runs only on this computer. Your data is never sent anywhere." withArrow>
             <Group gap={6} c="dimmed">
               <IconLock size={16} />
               <Text size="sm" visibleFrom="xs">
@@ -181,6 +182,7 @@ export function App() {
         </ScrollArea>
       </AppShell.Navbar>
       <AppShell.Main>
+        <UpdateBanner />
         <Routes>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/review" element={<ReviewPage />} />

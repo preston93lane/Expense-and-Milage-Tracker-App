@@ -1,7 +1,7 @@
 {
   "name": "expense-mileage-tracker",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Private, local-only expense, mileage and self-employed tax tracker.",
   "type": "module",
   "workspaces": [
@@ -21,10 +21,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "node e2e/run-e2e.mjs",
+    "package": "node scripts/package-app.mjs",
     "typecheck": "tsc -p core --noEmit && tsc -p server --noEmit && tsc -p web --noEmit"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",
+    "esbuild": "0.28.2",
     "typescript": "~5.9.3",
     "vitest": "^3.2.7"
   }

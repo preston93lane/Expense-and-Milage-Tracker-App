@@ -17,6 +17,7 @@ import { taxRoutes } from './routes/taxes';
 import { receiptRoutes } from './routes/receipts';
 import { assetRoutes } from './routes/assets';
 import { timeRoutes } from './routes/time';
+import { updateRoutes, type UpdateRouteOptions } from './routes/updates';
 
 /**
  * Content Security Policy: the page may only talk to this local server.
@@ -40,6 +41,7 @@ export interface BuildOptions {
   webDist?: string;
   /** Extra Host header values to accept (Wi-Fi mode, Phase 6). */
   allowedHosts?: string[];
+  updates?: UpdateRouteOptions;
 }
 
 export async function buildApp(ctx: AppContext, opts: BuildOptions = {}): Promise<FastifyInstance> {
@@ -113,6 +115,7 @@ export async function buildApp(ctx: AppContext, opts: BuildOptions = {}): Promis
   receiptRoutes(app, ctx);
   assetRoutes(app, ctx);
   timeRoutes(app, ctx);
+  updateRoutes(app, ctx, opts.updates);
 
   const webDist = opts.webDist ?? WEB_DIST;
   if (existsSync(join(webDist, 'index.html'))) {
