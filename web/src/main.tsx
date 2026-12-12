@@ -8,8 +8,9 @@ import { Notifications } from '@mantine/notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { App } from './App';
+import { PhonePage } from './pages/PhonePage';
 
 const theme = createTheme({
   primaryColor: 'cyan',
@@ -34,7 +35,11 @@ createRoot(document.getElementById('root')!).render(
       <Notifications position="bottom-right" limit={4} />
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
-          <App />
+          <Routes>
+            {/* The phone's Start/End drive screen: its own small layout, works offline. */}
+            <Route path="/phone" element={<PhonePage />} />
+            <Route path="*" element={<App />} />
+          </Routes>
         </BrowserRouter>
       </QueryClientProvider>
     </MantineProvider>

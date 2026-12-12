@@ -1,0 +1,4 @@
+{"semanticSegments":[
+  {"startTime":"2026-03-06T09:00:00.000-06:00","endTime":"2026-03-06T09:25:00.000-06:00","activity":{"start":{"latLng":"41.9000000°, -87.7000000°"},"end":{"latLng":"41.9500000°, -87.9000000°"},"distanceMeters":20921.5,"topCandidate":{"type":"IN_PASSENGER_VEHICLE","probability":0.92}}},
+  {"startTime":"2026-03-06T09:26:00.000-06:00","endTime":"2026-03-06T11:00:00.000-06:00","visit":{"topCandidate":{"placeId":"made-up-client","semanticType":"UNKNOWN","placeLocation":{"latLng":"41.9500000°, -87.9000000°"}}}}
+],"rawSignals":[],"userLocationProfile":{}}

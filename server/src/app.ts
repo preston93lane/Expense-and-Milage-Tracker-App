@@ -18,6 +18,9 @@ import { receiptRoutes } from './routes/receipts';
 import { assetRoutes } from './routes/assets';
 import { timeRoutes } from './routes/time';
 import { updateRoutes, type UpdateRouteOptions } from './routes/updates';
+import { mileageRoutes, type MileageRouteOptions } from './routes/mileage';
+import { phoneRoutes } from './routes/phone';
+import { PHONE_COOKIE, phoneSessionValid, readCookie } from './services/wifiService';
 
 /**
  * Content Security Policy: the page may only talk to this local server.
@@ -42,10 +45,22 @@ export interface BuildOptions {
   /** Extra Host header values to accept (Wi-Fi mode, Phase 6). */
   allowedHosts?: string[];
   updates?: UpdateRouteOptions;
+  mileage?: MileageRouteOptions;
+  /** Home Wi-Fi copy of the server: HTTPS, paired phones only, no admin settings. */
+  wifi?: { key: string; cert: string; names: string[] };
 }
 
+/** Never reachable from the phone, even when paired: they change the app itself. */
+const LAPTOP_ONLY = ['/api/wifi', '/api/update', '/api/system/quit', '/api/backups', '/api/receipts/email-settings', '/api/receipts/email-sync'];
+const PHONE_PUBLIC = ['/api/health', '/api/phone/status', '/api/phone/pair'];
+
 export async function buildApp(ctx: AppContext, opts: BuildOptions = {}): Promise<FastifyInstance> {
-  const app = Fastify({ logger: opts.logger ?? false, bodyLimit: 150 * 1024 * 1024 });
+  const app = Fastify({
+    logger: opts.logger ?? false,
+    bodyLimit: 150 * 1024 * 1024,
+    ...(opts.wifi ? { https: { key: opts.wifi.key, cert: opts.wifi.cert } } : {}),
+  }) as unknown as FastifyInstance;
+  const wifiNames = new Set(opts.wifi?.names ?? []);
   app.removeContentTypeParser('text/plain');
 
   const allowedHosts = new Set([
@@ -60,7 +75,8 @@ export async function buildApp(ctx: AppContext, opts: BuildOptions = {}): Promis
   // must never be able to read or change your data through this local server.
   app.addHook('onRequest', async (req, reply) => {
     const host = (req.headers.host ?? '').toLowerCase();
-    if (!allowedHosts.has(host)) {
+    const hostOk = opts.wifi ? wifiNames.has(host.replace(/:\d+$/, '')) : allowedHosts.has(host);
+    if (!hostOk) {
       return reply.code(421).send({ error: 'Unrecognised host' });
     }
     // Writes must be JSON: browsers can't send that cross-site without a CORS
@@ -75,11 +91,21 @@ export async function buildApp(ctx: AppContext, opts: BuildOptions = {}): Promis
     if (origin && req.method !== 'GET' && req.method !== 'HEAD') {
       let ok = false;
       try {
-        ok = allowedHosts.has(new URL(origin).host.toLowerCase());
+        const o = new URL(origin);
+        ok = opts.wifi ? o.protocol === 'https:' && o.host.toLowerCase() === host : allowedHosts.has(o.host.toLowerCase());
       } catch {
         ok = false;
       }
       if (!ok) return reply.code(403).send({ error: 'Cross-origin request blocked' });
+    }
+    if (opts.wifi) {
+      const path = req.url.split('?')[0]!;
+      if (LAPTOP_ONLY.some((p) => path.startsWith(p)) || (path === '/api/mileage/settings' && req.method !== 'GET')) {
+        return reply.code(403).send({ error: 'This can only be changed on the laptop' });
+      }
+      if (path.startsWith('/api/') && !PHONE_PUBLIC.includes(path) && !phoneSessionValid(ctx.db, readCookie(req.headers.cookie, PHONE_COOKIE))) {
+        return reply.code(401).send({ error: 'Pair this phone with your passcode first', needsPairing: true });
+      }
     }
   });
 
@@ -91,6 +117,7 @@ export async function buildApp(ctx: AppContext, opts: BuildOptions = {}): Promis
     reply.header('Cross-Origin-Opener-Policy', 'same-origin');
     reply.header('Cross-Origin-Resource-Policy', 'same-origin');
     if (req.url.startsWith('/api/')) reply.header('Cache-Control', 'no-store');
+    if (opts.wifi) reply.header('Strict-Transport-Security', 'max-age=31536000');
     return payload;
   });
 
@@ -116,6 +143,8 @@ export async function buildApp(ctx: AppContext, opts: BuildOptions = {}): Promis
   assetRoutes(app, ctx);
   timeRoutes(app, ctx);
   updateRoutes(app, ctx, opts.updates);
+  mileageRoutes(app, ctx, opts.mileage);
+  phoneRoutes(app, ctx, { wifi: !!opts.wifi, fetchImpl: opts.mileage?.fetchImpl });
 
   const webDist = opts.webDist ?? WEB_DIST;
   if (existsSync(join(webDist, 'index.html'))) {

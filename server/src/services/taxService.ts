@@ -56,7 +56,7 @@ export function mileageDeductionCents(db: DB, from: string, to: string): { cents
   const rows = db
     .prepare(
       `SELECT d.date, d.miles, (SELECT cents_per_mile FROM mileage_rates r WHERE r.kind = 'business' AND d.date BETWEEN r.effective_from AND r.effective_to LIMIT 1) AS rate
-         FROM drives d WHERE d.classification = 'business' AND d.date BETWEEN ? AND ?`,
+         FROM drives d WHERE d.classification = 'business' AND d.status = 'reviewed' AND d.date BETWEEN ? AND ?`,
     )
     .all(from, to) as { date: string; miles: number; rate: number | null }[];
   let cents = 0;

@@ -4,8 +4,8 @@ Private, local-only replacement for QuickBooks Self-Employed: bank import, auto-
 business trips, income/clients/invoices, contractors & 1099s, budgets/cash flow, taxes
 (Schedule C, quarterly estimates), retirement, receipts, equipment depreciation, time
 tracking and profitability. Runs on the owner's Windows laptop; data never leaves it.
-Installs on Windows with Setup.exe and updates itself from GitHub Releases. Mileage and phone
-access are being built (see docs/features/).
+Installs on Windows with Setup.exe and updates itself from GitHub Releases. Mileage from Google
+Timeline, manual entry and an iPhone Start/End drive screen that syncs over home Wi-Fi.
 
 ## Run and test
 - Node 22+. `npm install` once.
@@ -43,7 +43,10 @@ access are being built (see docs/features/).
 - taxService.scheduleCFor() feeds Taxes, the tax packet, estimates, cash flow and
   profitability. Equipment depreciation goes to line 13; purchases linked to an asset are
   removed from expense categories so nothing counts twice.
-- Mileage deduction reads a `drives` table that does not exist yet (returns 0).
+- Mileage: Timeline/phone/manual → drives table → review → reviewed business drives × the IRS
+  rate for each date → Schedule C line 9. Places name drive ends and suggest the type.
+- Home Wi-Fi mode = a second HTTPS Fastify instance (services/wifiServer.ts) built with
+  buildApp(ctx, { wifi }); app.ts then requires a paired-phone cookie and blocks LAPTOP_ONLY routes.
 - Data folder: %LOCALAPPDATA%\ExpenseTracker (data.db, backups\, imports\, receipts\).
   Daily auto-backup on start (keeps 14); backup before every migration.
 
@@ -59,7 +62,8 @@ access are being built (see docs/features/).
 
 ## Do not change without asking the owner
 - Privacy: no external requests, CDNs, analytics or telemetry. Strict CSP in server/src/app.ts,
-  Host/Origin checks, JSON-only writes. Allowed network features: the daily update check
+  Host/Origin checks, JSON-only writes. Listens on 127.0.0.1 only, unless the owner switches on
+  home Wi-Fi mode (HTTPS + passcode-paired phones, off by default). Allowed network features: the daily update check
   (server-side, anonymous GET of this repo's latest GitHub release; can be switched off), and
   opt-in ones (email receipts over IMAP to the owner's own mailbox; Google route lookup with the
   owner's own key). The page itself never talks to anything but the local server.

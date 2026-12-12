@@ -11,13 +11,13 @@ Update the doc for your area at the end of every session.
 | [time-and-profitability.md](time-and-profitability.md) | Time tracking, profitability, car comparison |
 | [taxes-retirement-equipment.md](taxes-retirement-equipment.md) | Schedule C, estimates, home office, tax packet, retirement, equipment |
 | [planning-and-receipts.md](planning-and-receipts.md) | Subscriptions, cash flow, budgets, receipts |
-| [mileage-and-phone.md](mileage-and-phone.md) | Planned: mileage and phone logging |
+| [mileage-and-phone.md](mileage-and-phone.md) | Mileage, Timeline import, places, phone logging over home Wi-Fi |
 | [install-and-updates.md](install-and-updates.md) | Launcher, data folder, backups, installer and updates |
 
 ## Work order (agreed)
-1. Import & rules: bring the QuickBooks rules in.
-2. Install & updates: installable app that can update itself.
-3. Mileage & phone: phone mileage logging that syncs to the laptop.
+1. Import & rules: bring the QuickBooks rules in. — done (Dec 2026)
+2. Install & updates: installable app that can update itself. — done (v0.2.0)
+3. Mileage & phone: phone mileage logging that syncs to the laptop. — done (v0.3.0), needs owner testing
 
 ## Sessions and areas
 Only one session works on the repo at a time. Each session picks one area, reads its doc,
@@ -26,9 +26,9 @@ The table shows which files belong to which area.
 
 | Area | Files |
 |---|---|
-| Import & rules | core/src/import/, core/src/categorize/, core/src/merchant.ts, core/src/categories.ts, server/src/services/importService.ts, categorizeService.ts, transactionService.ts, server/src/routes/imports.ts, rules.ts, transactions.ts, categories.ts, accounts.ts, web pages Import, Review, Rules, Transactions, Categories, Accounts, components TransactionDrawer, CategorySelect, SplitEditor |
-| Install & updates | scripts/, *.bat, server/src/main.ts, server/src/config.ts, server/src/services/backupService.ts, server/src/routes/system.ts, web SettingsPage, .github/workflows/, packaging files |
-| Mileage & phone | new core/src/mileage*, server/src/routes/mileage.ts, new mileage/phone web pages, Wi-Fi access settings in server/src/app.ts |
+| Import & rules | core/src/import/, core/src/categorize/ (incl. ruleSuggestions.ts), components/BringRulesOver.tsx, core/src/merchant.ts, core/src/categories.ts, server/src/services/importService.ts, categorizeService.ts, transactionService.ts, server/src/routes/imports.ts, rules.ts, transactions.ts, categories.ts, accounts.ts, web pages Import, Review, Rules, Transactions, Categories, Accounts, components TransactionDrawer, CategorySelect, SplitEditor |
+| Install & updates | scripts/, *.bat, installer/, CHANGELOG.md, server/src/main.ts, config.ts, services backupService.ts, updateService.ts, lifecycle.ts, routes system.ts, updates.ts, web SettingsPage, components/Updates.tsx, .github/workflows/ |
+| Mileage & phone | core/src/mileage/, server/src/routes/mileage.ts, phone.ts, services mileageService.ts, wifiService.ts, wifiServer.ts, Wi-Fi checks in server/src/app.ts, web MileagePage, PhonePage, components/PhoneSetup.tsx, web/public/sw.js, manifest.webmanifest |
 | Trips | core/src/trips.ts, tripProfit.ts, server/src/routes/trips.ts, web Trips pages |
 | Money in & time | core/src/income.ts, timeTracking.ts, server/src/routes/income.ts, time.ts, web Income, Clients, Invoices, Contractors, Time, Profitability pages, PartySelects |
 | Taxes & equipment | core/src/tax/, retirement.ts, assets.ts, server/src/services/taxService.ts, assetService.ts, routes taxes.ts, assets.ts, web Taxes, Retirement, Equipment pages |

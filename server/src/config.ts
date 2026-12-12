@@ -64,4 +64,4 @@ export const WEB_DIST = PACKAGED ? join(here, 'web') : join(REPO_ROOT, 'web', 'd
 export const APP_DIR = here;
 
 /** Must match "version" in the root package.json (a test checks this). Releases are tagged v<version>. */
-export const APP_VERSION = '0.2.0';
+export const APP_VERSION = '0.3.0';

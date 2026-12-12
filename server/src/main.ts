@@ -1,6 +1,7 @@
 import { dailyBackup } from './services/backupService';
 import { dailyUpdateCheck } from './services/updateService';
 import { setQuitHandler } from './services/lifecycle';
+import { applyWifiSettings, stopWifi } from './services/wifiServer';
 import { spawn } from 'node:child_process';
 import { createWriteStream, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -79,6 +80,9 @@ async function main() {
   console.log('');
   openBrowser(url);
 
+  // Home Wi-Fi mode for the phone, if you switched it on (Settings → Phone).
+  await applyWifiSettings(ctx).catch((e) => console.error('Home Wi-Fi mode could not start:', (e as Error).message));
+
   // Once a day: is there a newer version on GitHub? (Settings → Updates to switch off.)
   if (process.env.ET_NO_UPDATE_CHECK !== '1') {
     const check = () => dailyUpdateCheck(ctx).catch((e) => console.error('Update check failed:', (e as Error).message));
@@ -88,6 +92,7 @@ async function main() {
 
   const shutdown = async () => {
     try {
+      await stopWifi().catch(() => undefined);
       await app.close();
       ctx.db.close();
     } finally {

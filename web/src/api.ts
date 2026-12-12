@@ -12,6 +12,8 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
   const res = await fetch(url, init);
   const text = await res.text();
   const data = text ? JSON.parse(text) : null;
+  // On the phone over home Wi-Fi, an unpaired phone is sent to the pairing screen.
+  if (res.status === 401 && data?.needsPairing && window.location.pathname !== '/phone') window.location.assign('/phone');
   if (!res.ok) throw new ApiError(data?.error ?? `Request failed (${res.status})`);
   return data as T;
 }

@@ -163,7 +163,7 @@ try {
   // Income: client → invoice → contractor.
   await page.getByRole('link', { name: 'Clients' }).click();
   await page.getByRole('button', { name: 'New client' }).click();
-  await page.getByLabel('Name').fill('Acme Corp');
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Acme Corp');
   await page.getByLabel('Email').fill('ap@acme.example');
   await page.getByLabel('Hourly rate').fill('150');
   await page.getByRole('button', { name: 'Save' }).click();
@@ -301,6 +301,85 @@ try {
   await shot('22-profitability');
   check(true, 'profitability by client + car method comparison');
 
+  // Mileage: import an iPhone Timeline, name places, approve, fix a flagged distance.
+  await page.getByRole('link', { name: /^Mileage/ }).click();
+  await page.getByText('Drives to review').waitFor();
+  await page.getByRole('textbox', { name: 'Year', exact: true }).click();
+  await page.getByRole('option', { name: '2026' }).click();
+  await page.getByTestId('timeline-input').setInputFiles(join(root, 'fixtures/timeline/sample-ios.json'));
+  await page.getByText(/4 new drives added/).waitFor();
+  check(await page.getByText(/1 drive with a distance that looks wrong/).isVisible(), 'Timeline import: 4 drives, 1 odd distance flagged');
+  await page.getByRole('button', { name: 'OK' }).click();
+  await page.getByRole('button', { name: 'Name place Home' }).first().click();
+  await page.getByRole('textbox', { name: 'What is it?' }).click();
+  await page.getByRole('option', { name: 'Home', exact: true }).click();
+  await page.getByRole('button', { name: 'Save place' }).click();
+  await page.getByText(/Saved “Home”/).waitFor();
+  await page.getByRole('button', { name: 'Name place', exact: true }).first().click();
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Acme Corp');
+  await page.getByRole('textbox', { name: 'What is it?' }).click();
+  await page.getByRole('option', { name: 'Client / job site' }).click();
+  await page.getByRole('button', { name: 'Save place' }).click();
+  await page.getByText(/Saved “Acme Corp”/).waitFor();
+  await page.getByText('Visit Acme Corp').first().waitFor().catch(() => undefined);
+  await shot('23-mileage-review');
+  await page.getByLabel('Select all drives').check();
+  await page.getByRole('button', { name: 'Approve as shown' }).click();
+  await page.getByText(/3 drives updated · 1 need a closer look/).waitFor();
+  const odd = page.locator('tr', { hasText: 'Shorter than' });
+  await odd.getByRole('textbox', { name: /Miles for drive/ }).fill('11.4');
+  await odd.getByRole('textbox', { name: /Miles for drive/ }).press('Tab');
+  await page.getByText('Nothing to review').waitFor();
+  await page.getByText('51.4').first().waitFor();
+  check(true, 'named places filled in business drives both ways; 51.4 business miles after fixing one distance');
+
+  await page.getByRole('button', { name: 'Add a drive' }).click();
+  await page.getByRole('textbox', { name: 'From' }).fill('Home');
+  await page.keyboard.press('Escape');
+  await page.getByRole('textbox', { name: 'To' }).fill('Post office');
+  await page.keyboard.press('Escape');
+  await page.getByRole('textbox', { name: 'Miles (one way)' }).fill('3.3');
+  await page.getByLabel('Round trip (counts the miles twice)').check();
+  await page.getByLabel('Business purpose').fill('Mail signed contracts');
+  await page.getByRole('button', { name: 'Save drive' }).click();
+  await page.getByText('58').first().waitFor();
+  check(true, 'drive typed in by hand (round trip) → 58 business miles');
+
+  // Phone screen: Start drive at home, End drive at the client, saved and sent to the laptop.
+  await page.context().grantPermissions(['geolocation'], { origin: base });
+  await page.context().setGeolocation({ latitude: 41.9, longitude: -87.7 });
+  await page.goto(`${base}/phone`);
+  await page.getByRole('button', { name: 'Start drive' }).click();
+  await page.getByText(/Driving since/).waitFor();
+  await page.context().setGeolocation({ latitude: 41.95, longitude: -87.9 });
+  await page.getByRole('button', { name: 'End drive' }).click();
+  await page.getByLabel('What was it for?').fill('Shoot at Acme');
+  await shot('24-phone-end-drive');
+  await page.getByRole('button', { name: 'Save drive' }).click();
+  await page.getByText('On laptop').waitFor();
+  check(await page.getByText(/1 drive sent to your laptop/).isVisible(), 'phone Start/End drive saved and sent to the laptop');
+  await page.goto(`${base}/mileage`);
+  await page.getByText('Drives to review').waitFor();
+  await page.getByRole('textbox', { name: 'Year', exact: true }).click();
+  await page.getByRole('option', { name: '2026' }).click();
+  await page.getByText('Shoot at Acme').waitFor().catch(() => undefined);
+  check(
+    (await page.locator('input[value="Shoot at Acme"]').count()) === 1 || (await page.getByText('Check the miles for this drive').count()) === 1,
+    'phone drive waits for review with its miles to check (Home → Acme Corp)',
+  );
+
+  // Phone access over home Wi-Fi: passcode, switch on (HTTPS certificate made), switch off.
+  await page.getByRole('link', { name: 'Settings & backups' }).click();
+  await page.getByLabel('Choose a passcode (6+ characters)').fill('e2e-passcode');
+  await page.getByRole('button', { name: 'Save passcode' }).click();
+  await page.getByText(/Passcode saved/).waitFor();
+  await page.getByLabel('Let my phone connect over home Wi-Fi').click(); // flips once the laptop confirms
+  await page.getByText('Set up your iPhone (once, about 3 minutes)').waitFor();
+  await shot('25-phone-setup');
+  await page.getByLabel('Let my phone connect over home Wi-Fi').click();
+  await page.getByText('Set up your iPhone (once, about 3 minutes)').waitFor({ state: 'detached' });
+  check(true, 'home Wi-Fi mode switches on with a passcode and off again');
+
   for (const [link, text] of [['Dashboard', 'By category'], ['Categories', 'Meals (business, 50%)'], ['Accounts', 'Capital One Venture'], ['Settings & backups', 'IRS standard mileage rates']]) {
     await page.getByRole('link', { name: link }).click();
     await page.getByText(text).first().waitFor();
@@ -328,9 +407,11 @@ try {
     ['Equipment', 'Sony A7 IV'],
     ['Time tracking', 'Edit highlight reel'],
     ['Accounts', 'Capital One Venture'],
+    ['Mileage', 'Check the miles for this drive'],
   ];
   for (const [link, text] of stillThere) {
-    await page.getByRole('link', { name: link, exact: true }).click();
+    // Nav links with a count badge are named e.g. "Mileage 1".
+    await page.getByRole('link', link === 'Mileage' ? { name: /^Mileage/ } : { name: link, exact: true }).click();
     await page.getByText(text).first().waitFor({ timeout: 10000 });
   }
   await page.getByRole('link', { name: 'Profitability', exact: true }).click();

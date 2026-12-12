@@ -29,3 +29,6 @@ export * from './receipts';
 export * from './assets';
 export * from './timeTracking';
 export * from './version';
+export * from './mileage/geo';
+export * from './mileage/timeline';
+export * from './mileage/places';

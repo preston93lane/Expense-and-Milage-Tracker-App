@@ -487,6 +487,86 @@ export const MIGRATIONS: Migration[] = [
       );
     `,
   },
+  {
+    version: 10,
+    name: 'mileage: places, drives, Timeline imports, phone sessions',
+    sql: `
+      CREATE TABLE places (
+        id INTEGER PRIMARY KEY,
+        name TEXT NOT NULL,
+        lat REAL NOT NULL,
+        lng REAL NOT NULL,
+        radius_m INTEGER NOT NULL DEFAULT 150,
+        google_place_id TEXT,
+        address TEXT,
+        kind TEXT NOT NULL DEFAULT 'other' CHECK (kind IN ('home','office','client','other')),
+        default_classification TEXT CHECK (default_classification IN ('business','personal','commute')),
+        default_purpose TEXT,
+        client_id INTEGER REFERENCES clients(id) ON DELETE SET NULL,
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE INDEX ix_places_gid ON places(google_place_id);
+
+      CREATE TABLE drive_imports (
+        id INTEGER PRIMARY KEY,
+        file_name TEXT NOT NULL,
+        format TEXT NOT NULL,
+        added INTEGER NOT NULL DEFAULT 0,
+        duplicates INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+
+      -- One editable miles number per drive (owner's decision: no original kept, no source shown).
+      -- source_key only prevents duplicates when the same drive is imported or synced twice.
+      CREATE TABLE drives (
+        id INTEGER PRIMARY KEY,
+        date TEXT NOT NULL,
+        start_time TEXT,
+        end_time TEXT,
+        from_place_id INTEGER REFERENCES places(id) ON DELETE SET NULL,
+        to_place_id INTEGER REFERENCES places(id) ON DELETE SET NULL,
+        from_label TEXT,
+        to_label TEXT,
+        start_lat REAL, start_lng REAL, end_lat REAL, end_lng REAL,
+        start_google_id TEXT,
+        end_google_id TEXT,
+        miles REAL NOT NULL CHECK (miles >= 0),
+        classification TEXT CHECK (classification IN ('business','personal','commute')),
+        status TEXT NOT NULL DEFAULT 'unreviewed' CHECK (status IN ('unreviewed','reviewed')),
+        review_reason TEXT,
+        purpose TEXT,
+        trip_id INTEGER REFERENCES business_trips(id) ON DELETE SET NULL,
+        client_id INTEGER REFERENCES clients(id) ON DELETE SET NULL,
+        notes TEXT,
+        source_key TEXT UNIQUE,
+        import_id INTEGER REFERENCES drive_imports(id) ON DELETE CASCADE,
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE INDEX ix_drives_date ON drives(date);
+      CREATE INDEX ix_drives_status ON drives(status);
+
+      CREATE TABLE drive_undo (
+        id INTEGER PRIMARY KEY,
+        summary TEXT NOT NULL,
+        snapshot TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        undone_at TEXT
+      );
+
+      CREATE TABLE phone_sessions (
+        id INTEGER PRIMARY KEY,
+        token_hash TEXT NOT NULL UNIQUE,
+        label TEXT,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        last_seen TEXT
+      );
+
+      CREATE TABLE route_lookups (
+        month TEXT PRIMARY KEY,
+        count INTEGER NOT NULL DEFAULT 0
+      );
+    `,
+  },
 ];
 
 export const LATEST_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;

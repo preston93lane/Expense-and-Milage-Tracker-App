@@ -14,9 +14,9 @@ A private, local-only replacement for QuickBooks Self-Employed. It covers busine
 | 1 | Bank import (CSV/OFX/QFX/QBO), transaction ledger, splits, transfers, cash entries | ✅ |
 | 2 | Auto-categorisation, rules, Needs Review with keyboard shortcuts, undo | ✅ |
 | 3 | Business trips: date range + location grouping, pre-trip bookings, late hotel bills, automatic trip suggestions | ✅ |
-| 4 | Mileage: import Google Maps Timeline (iPhone), review and edit drives, Google route lookup, manual entry | planned (after QuickBooks rules and the installer) |
-| 5 | Reports and taxes (see below) | ✅ (mileage lines fill in once Phase 4 is done) |
-| 6 | iPhone/iPad: home Wi-Fi access + offline Quick Log | planned |
+| 4 | Mileage: import Google Maps Timeline (iPhone), review and edit drives, saved places, Google route lookup, manual entry | ✅ |
+| 5 | Reports and taxes (see below) | ✅ |
+| 6 | iPhone/iPad: Start/End drive screen that works offline and syncs over home Wi-Fi (passcode + HTTPS) | ✅ |
 | 7 | Windows installer with one-click updates | ✅ |
 | 8 | Scheduled encrypted backups, year lock | planned |
 
@@ -25,7 +25,8 @@ A private, local-only replacement for QuickBooks Self-Employed. It covers busine
 | Area | Pages | What it does |
 |---|---|---|
 | Money in | Income, Clients, Invoices | Income by client and month, income goal, invoices with payments matched to deposits, retainers, which 1099-NECs/1099-Ks to expect |
-| Business | Time tracking | Timer or manual entries per client/project/trip, billable rates, weekly hours, where your time goes, unbilled time → draft invoice |
+| Business | Mileage | Drives from your Google Maps Timeline, the phone or typed in; name places once and drives fill in themselves; optional Google route distances (free monthly allowance, capped); reviewed business miles × the IRS rate → Schedule C line 9 |
+| | Time tracking | Timer or manual entries per client/project/trip, billable rates, weekly hours, where your time goes, unbilled time → draft invoice |
 | | Profitability | What each client and project really pays per hour after direct costs, against your target rate; car: standard mileage rate vs actual costs |
 | | Business trips | Trip grouping plus profit per trip (income, costs, margin, per day) and trip-to-trip comparison |
 | | Contractors & 1099s | W-9 tracking and who needs a 1099-NEC ($600 through 2025, $2,000 from 2026), excluding card/PayPal payments |

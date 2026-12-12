@@ -11,6 +11,7 @@ import {
   IconTargetArrow,
   IconCash,
   IconCamera,
+  IconCar,
   IconClock,
   IconChartBar,
   IconCategory,
@@ -56,6 +57,7 @@ import { SettingsPage } from './pages/SettingsPage';
 import { TransactionsPage } from './pages/TransactionsPage';
 import { TripDetailPage } from './pages/TripDetailPage';
 import { TripsPage } from './pages/TripsPage';
+import { MileagePage, useDriveReviewCount } from './pages/MileagePage';
 
 function useReviewCount() {
   const { data } = useQuery({
@@ -76,6 +78,7 @@ export function App() {
   const [opened, { toggle, close }] = useDisclosure();
   const location = useLocation();
   const reviewCount = useReviewCount();
+  const driveCount = useDriveReviewCount().data?.count ?? 0;
 
   const sections: { label: string | null; items: NavItem[] }[] = [
     {
@@ -109,6 +112,16 @@ export function App() {
       items: [
         { to: '/time', label: 'Time tracking', icon: IconClock },
         { to: '/profitability', label: 'Profitability', icon: IconChartBar },
+        {
+          to: '/mileage',
+          label: 'Mileage',
+          icon: IconCar,
+          right: driveCount ? (
+            <Badge size="sm" color="orange" variant="light">
+              {driveCount}
+            </Badge>
+          ) : null,
+        },
         { to: '/trips', label: 'Business trips', icon: IconPlane },
         { to: '/contractors', label: 'Contractors & 1099s', icon: IconUserDollar },
         { to: '/receipts', label: 'Receipts', icon: IconReceipt },
@@ -186,6 +199,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/review" element={<ReviewPage />} />
+          <Route path="/mileage" element={<MileagePage />} />
           <Route path="/transactions" element={<TransactionsPage />} />
           <Route path="/import" element={<ImportPage />} />
           <Route path="/income" element={<IncomePage />} />
