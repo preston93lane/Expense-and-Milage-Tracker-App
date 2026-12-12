@@ -17,12 +17,13 @@ import {
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { IconPencil, IconPlayerPlay, IconPlus, IconTrash } from '@tabler/icons-react';
+import { IconFileImport, IconPencil, IconPlayerPlay, IconPlus, IconTrash } from '@tabler/icons-react';
 import type { RuleCondition, RuleConditions, RuleField, RuleOp } from '@et/core';
 import { useEffect, useState } from 'react';
 import { api, type Rule, type Transaction } from '../api';
 import { Money, PageHeader } from '../components/bits';
 import { CategorySelect } from '../components/CategorySelect';
+import { BringRulesOver } from '../components/BringRulesOver';
 import { ClientSelect, ContractorSelect } from '../components/PartySelects';
 import { shortDate } from '../format';
 import { notifyError, useAccountMap, useAccounts, useCategoryMap, useRefreshAll } from '../hooks';
@@ -80,6 +81,7 @@ export function RulesPage() {
   const accounts = useAccountMap();
   const refresh = useRefreshAll();
   const [editing, setEditing] = useState<Rule | 'new' | null>(null);
+  const [bringing, setBringing] = useState(false);
 
   const patch = useMutation({
     mutationFn: ({ id, body }: { id: number; body: Partial<Rule> }) => api.patch(`/api/rules/${id}`, body),
@@ -102,9 +104,14 @@ export function RulesPage() {
         title="Rules"
         description="Rules run first on every import. “Delta Air Lines → Travel: airfare”, “Verizon → 60% business”, “anything in Detroit, MI Oct 12–16 → business”. Lower priority numbers run first."
         right={
-          <Button leftSection={<IconPlus size={16} />} onClick={() => setEditing('new')}>
-            New rule
-          </Button>
+          <Group gap="xs">
+            <Button variant="light" leftSection={<IconFileImport size={16} />} onClick={() => setBringing(true)}>
+              Bring QuickBooks rules over
+            </Button>
+            <Button leftSection={<IconPlus size={16} />} onClick={() => setEditing('new')}>
+              New rule
+            </Button>
+          </Group>
         }
       />
       <Paper withBorder>
@@ -180,6 +187,7 @@ export function RulesPage() {
           </Table>
         </Table.ScrollContainer>
       </Paper>
+      {bringing && <BringRulesOver onClose={() => setBringing(false)} />}
       {editing && <RuleEditor rule={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
     </>
   );

@@ -1,5 +1,8 @@
 import {
+  parseRuleList,
+  ruleDraft,
   ruleFromTransaction,
+  suggestRulesFromHistory,
   ruleMatches,
   sortRules,
   type Rule,
@@ -118,6 +121,75 @@ export function ruleRoutes(app: FastifyInstance, ctx: AppContext) {
     }
     const applied = recategorize(ctx.db);
     return { rule: ruleFromRow(ctx.db.prepare('SELECT * FROM rules WHERE id = ?').get(ruleId) as RuleRow), applied, updatedExisting: !!existing };
+  });
+
+  function categoryList() {
+    return (ctx.db.prepare('SELECT id, name, aliases FROM categories').all() as { id: number; name: string; aliases: string | null }[])
+      .map((c) => ({ id: c.id, name: c.name, aliases: c.aliases ? (JSON.parse(c.aliases) as string[]) : [] }));
+  }
+
+  function labelFor(classification: string, categoryId: number | null, names: Map<number, string>): string {
+    if (classification === 'personal') return 'Personal';
+    if (classification === 'transfer') return 'Transfer';
+    return (categoryId && names.get(categoryId)) || 'Business';
+  }
+
+  /** Rules worth creating from how you've already categorized things (e.g. QuickBooks history). */
+  app.get('/api/rules/suggestions', async (req) => {
+    const q = req.query as Record<string, string | undefined>;
+    const minCount = q.minCount ? Math.max(1, toInt(q.minCount, 'minCount')) : 2;
+    const rows = ctx.db.prepare("SELECT * FROM transactions WHERE status = 'reviewed'").all() as TransactionRow[];
+    const rules = (ctx.db.prepare('SELECT * FROM rules').all() as RuleRow[]).map(ruleFromRow);
+    const names = new Map(categoryList().map((c) => [c.id, c.name]));
+    return suggestRulesFromHistory(
+      rows.map((t) => ({ ...facts(t), classification: t.classification, categoryId: t.category_id, isSplit: !!t.is_split })),
+      rules,
+      { minCount },
+    ).map((s) => ({ ...s, label: labelFor(s.classification, s.categoryId, names) }));
+  });
+
+  /** Read a typed/pasted rule list ("Delta -> Airfare", one per line) without saving anything. */
+  app.post('/api/rules/parse-list', async (req) => {
+    const b = (req.body ?? {}) as Record<string, unknown>;
+    if (typeof b.text !== 'string') badRequest('text is required');
+    if ((b.text as string).length > 200_000) badRequest('That list is too long');
+    return parseRuleList(b.text as string, categoryList());
+  });
+
+  /** Create many simple rules at once. Rules identical to an existing one are skipped. */
+  app.post('/api/rules/bulk', async (req) => {
+    const b = (req.body ?? {}) as Record<string, unknown>;
+    if (!Array.isArray(b.rules) || b.rules.length === 0) badRequest('rules must be a non-empty list');
+    if ((b.rules as unknown[]).length > 2000) badRequest('Too many rules at once');
+    const names = new Map(categoryList().map((c) => [c.id, c.name]));
+    const existing = new Set((ctx.db.prepare('SELECT conditions FROM rules').all() as { conditions: string }[]).map((r) => r.conditions));
+    let created = 0;
+    let skipped = 0;
+    ctx.db.transaction(() => {
+      for (const raw of b.rules as Record<string, unknown>[]) {
+        const field = raw.field === 'description' ? 'description' : raw.field === 'merchant' ? 'merchant' : badRequest('field must be merchant or description');
+        const op = raw.op;
+        if (op !== 'contains' && op !== 'equals' && op !== 'starts_with') badRequest('op must be contains, equals or starts_with');
+        const value = optStr(raw.value);
+        if (!value || value.length < 2) badRequest('Every rule needs text to look for');
+        const classification = raw.classification as string;
+        const categoryId = raw.categoryId === null || raw.categoryId === undefined ? null : toInt(raw.categoryId, 'categoryId');
+        if (categoryId !== null && !names.has(categoryId)) badRequest('Unknown category');
+        const actions = validateActions({ classification, categoryId: classification === 'business' ? categoryId : null });
+        if (actions.classification === 'business' && !actions.categoryId) badRequest(`Pick a category for "${value}"`);
+        const draft = ruleDraft(field, op, value!, actions, labelFor(classification, categoryId, names));
+        const key = JSON.stringify(draft.conditions);
+        if (existing.has(key)) {
+          skipped++;
+          continue;
+        }
+        existing.add(key);
+        insertRule(draft);
+        created++;
+      }
+    })();
+    const applied = created ? recategorize(ctx.db) : 0;
+    return { created, skipped, applied };
   });
 
   app.patch('/api/rules/:id', async (req) => {

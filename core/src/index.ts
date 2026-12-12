@@ -13,6 +13,7 @@ export * from './categorize/rules';
 export * from './categorize/merchantTypes';
 export * from './categorize/transfers';
 export * from './categorize/pipeline';
+export * from './categorize/ruleSuggestions';
 export * from './tax/mileageRates';
 export * from './trips';
 export * from './income';

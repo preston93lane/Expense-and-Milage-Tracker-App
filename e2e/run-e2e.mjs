@@ -114,6 +114,19 @@ try {
   await page.getByText('Delta is airfare').waitFor();
   check(true, 'rule created');
 
+  // QuickBooks rules: paste a list, fix the one it couldn't place, create both.
+  await page.getByRole('button', { name: 'Bring QuickBooks rules over' }).click();
+  await page.getByRole('tab', { name: 'Type or paste a list' }).click();
+  await page.getByLabel('Rule list').fill('Dropbox -> Software\nCanva -> Design stuff');
+  await page.getByRole('button', { name: 'Read my list' }).click();
+  await page.getByText(/No category called "Design stuff"/).waitFor();
+  await page.getByRole('textbox', { name: 'Category for Canva' }).click();
+  await page.getByRole('option', { name: 'Software & subscriptions' }).click();
+  await shot('06b-bring-rules-over');
+  await page.getByRole('button', { name: 'Create 2 rules' }).click();
+  await page.getByText(/Created 2 rules/).waitFor();
+  check(await page.getByText('Canva → Software & subscriptions').isVisible(), 'pasted QuickBooks rule list became 2 rules');
+
   // Business trips: import a scenario with a home state (IL) and a Columbus, OH trip.
   await page.getByRole('link', { name: 'Import bank files' }).click();
   await page.getByTestId('file-input').setInputFiles(join(root, 'fixtures/bank/card-trip-scenario.csv'));

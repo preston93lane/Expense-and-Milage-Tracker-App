@@ -410,3 +410,51 @@ describe('rules: ignore for one transaction, or delete', () => {
     expect(after).toMatchObject({ status: 'reviewed', categoryId: software, ruleId: null });
   });
 });
+
+describe('bringing QuickBooks rules over', () => {
+  it('suggests rules from consistent history and creates them in bulk', async () => {
+    const acct = await account('Old QuickBooks', 'credit_card');
+    await importFile(acct, 'qbse-history-repeat.csv', { historyMode: true });
+    const sug = (await t.call('GET', '/api/rules/suggestions')).body as any[];
+    // Zoom, Panera and Meijer are consistent; Shell went both ways so it's left out.
+    expect(sug.map((s) => s.merchant).sort()).toEqual(['MEIJER', 'PANERA BREAD', 'ZOOM']);
+    const zoom = sug.find((s) => s.merchant === 'ZOOM');
+    expect(zoom).toMatchObject({ classification: 'business', count: 3, label: 'Software & subscriptions' });
+
+    const created = await t.call('POST', '/api/rules/bulk', {
+      rules: sug.map((s) => ({ field: 'merchant', op: 'equals', value: s.merchant, classification: s.classification, categoryId: s.categoryId })),
+    });
+    expect(created.body).toMatchObject({ created: 3, skipped: 0 });
+    // Now covered by rules → no more suggestions; creating again skips duplicates.
+    expect((await t.call('GET', '/api/rules/suggestions')).body).toEqual([]);
+    const again = await t.call('POST', '/api/rules/bulk', {
+      rules: [{ field: 'merchant', op: 'equals', value: 'zoom', classification: 'business', categoryId: zoom.categoryId }],
+    });
+    expect(again.body).toMatchObject({ created: 0, skipped: 1 });
+
+    // New month: a Zoom charge is categorized by the rule and confirmed.
+    const checking = await account('Checking', 'checking');
+    await t.call('POST', '/api/import/commit', {
+      accountId: checking, fileName: 'n.csv',
+      content: 'Date,Description,Amount\n04/03/2026,ZOOM.US 888-799-9666 CA,-15.99\n',
+    });
+    const row = (await t.call('GET', '/api/transactions?q=ZOOM&status=reviewed')).body.rows.find((r: any) => r.date === '2026-04-03');
+    expect(row).toMatchObject({ source: 'rule', categoryId: zoom.categoryId });
+  });
+
+  it('reads a pasted rule list and rejects bad rules', async () => {
+    const parsed = await t.call('POST', '/api/rules/parse-list', { text: 'Delta -> Airfare\nNetflix -> Personal\nfoo -> Not a category' });
+    expect(parsed.body.map((p: any) => p.classification)).toEqual(['business', 'personal', null]);
+    expect(parsed.body[0].categoryId).toBe(await categoryId('travel_airfare'));
+    expect(parsed.body[2].error).toMatch(/No category/);
+
+    const bad = await t.call('POST', '/api/rules/bulk', { rules: [{ field: 'description', op: 'contains', value: 'Delta', classification: 'business' }] });
+    expect(bad.status).toBe(400);
+    const ok = await t.call('POST', '/api/rules/bulk', {
+      rules: [{ field: 'description', op: 'contains', value: 'Delta', classification: 'business', categoryId: parsed.body[0].categoryId }],
+    });
+    expect(ok.body.created).toBe(1);
+    const rules = (await t.call('GET', '/api/rules')).body;
+    expect(rules[0]).toMatchObject({ name: 'Delta → Travel: airfare', conditions: { items: [{ field: 'description', op: 'contains', value: 'Delta' }] } });
+  });
+});
