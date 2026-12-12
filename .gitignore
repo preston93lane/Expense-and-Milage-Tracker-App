@@ -9,7 +9,7 @@ playwright-report/
 
 # ---------------------------------------------------------------------------
 # PRIVACY: never commit real financial or location data.
-# The app keeps its data in Documents\ExpenseTracker (outside this folder),
+# The app keeps its data in %LOCALAPPDATA%\ExpenseTracker (outside this folder),
 # but these rules are a second line of defence in case a file lands here.
 # Synthetic test fixtures live in fixtures/ and are explicitly allowed below.
 # ---------------------------------------------------------------------------

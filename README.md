@@ -14,7 +14,7 @@ A private, local-only replacement for QuickBooks Self-Employed. It covers busine
 | 1 | Bank import (CSV/OFX/QFX/QBO), transaction ledger, splits, transfers, cash entries | ✅ |
 | 2 | Auto-categorisation, rules, Needs Review with keyboard shortcuts, undo | ✅ |
 | 3 | Business trips: date range + location grouping, pre-trip bookings, late hotel bills, automatic trip suggestions | ✅ |
-| 4 | Mileage: import Google Maps Timeline (iPhone), review and edit drives, Google route lookup, manual entry | next |
+| 4 | Mileage: import Google Maps Timeline (iPhone), review and edit drives, Google route lookup, manual entry | planned (after QuickBooks rules and the installer) |
 | 5 | Reports and taxes (see below) | ✅ (mileage lines fill in once Phase 4 is done) |
 | 6 | iPhone/iPad: home Wi-Fi access + offline Quick Log | planned |
 | 7 | One-file Windows install, scheduled encrypted backups, year lock | planned |
