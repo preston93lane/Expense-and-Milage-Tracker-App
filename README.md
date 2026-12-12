@@ -2,6 +2,10 @@
 
 A private, local-only replacement for QuickBooks Self-Employed. It covers business expenses, mileage and self-employed tax reports.
 
+> **⬇ Install on Windows:** go to **[the latest release](https://github.com/preston93lane/Expense-and-Milage-Tracker-App/releases/latest)**,
+> download **`Expense-Tracker-Setup-<version>.exe`** under *Assets*, and run it.
+> If Windows says "Windows protected your PC", click **More info → Run anyway**. [Full install steps](#install-on-windows)
+
 - **Runs only on your computer.** There's no bank linking, no cloud and no analytics. The app makes no internet requests. Your data is one file on your PC.
 - **Monthly bank files instead of bank logins.** You import CSV or Quicken/QuickBooks (.QFX/.QBO/.OFX) downloads. Overlapping date ranges are safe because duplicates are skipped.
 - **Sorts itself over time.** Your rules run first, then "how you handled this merchant before", then built-in merchant knowledge. Anything uncertain goes to **Needs Review**.
@@ -38,7 +42,8 @@ A private, local-only replacement for QuickBooks Self-Employed. It covers busine
 
 ## Install on Windows
 
-1. Open the repository's **Releases** page on GitHub (right side of the main page) and download
+1. Open **[the latest release](https://github.com/preston93lane/Expense-and-Milage-Tracker-App/releases/latest)**
+   (also linked as **Releases** on the right side of the repo page, or near the bottom on a phone) and download
    **`Expense-Tracker-Setup-<version>.exe`** from the newest release.
 2. Run it. Windows may say *"Windows protected your PC"* because the installer isn't signed with a
    paid certificate: click **More info → Run anyway**. No admin password is needed and Node.js is
