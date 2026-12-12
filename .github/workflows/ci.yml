@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         # Windows is where the app actually runs; Ubuntu also runs the browser test.
-        os: [windows-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-24.04]  # Playwright 1.59 has no Chromium build for Ubuntu 26.04 yet
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
