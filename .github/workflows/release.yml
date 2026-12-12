@@ -37,6 +37,7 @@ jobs:
     needs: check
     if: needs.check.outputs.exists == 'false'
     runs-on: windows-latest
+    timeout-minutes: 40
     env:
       VERSION: ${{ needs.check.outputs.version }}
     steps:
@@ -81,7 +82,9 @@ jobs:
         shell: pwsh
         run: |
           $setup = "dist\Expense-Tracker-Setup-$env:VERSION.exe"
-          Start-Process -FilePath $setup -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait
+          # Wait for the installer only (not the app it starts at the end, which keeps running).
+          $inst = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -PassThru
+          if (-not $inst.WaitForExit(300000)) { throw "Installer did not finish in 5 minutes" }
           $app = "$env:LOCALAPPDATA\Programs\Expense Tracker"
           foreach ($f in "node.exe","server.mjs","launch.vbs","web\index.html") {
             if (-not (Test-Path "$app\$f")) { throw "Missing $f after install" }
